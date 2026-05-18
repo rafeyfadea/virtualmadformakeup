@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mad for Makeup · Virtual Try-On</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+    body { background: #FFF5F7; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    #root { height: 100%; }
+  </style>
+  <!-- React 18 + Babel for in-browser JSX -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+<!-- ─── iOS Frame ──────────────────────────────────────────────── -->
+<script type="text/babel">
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{ fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590, fontSize: 17, lineHeight: '22px', color: c }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function IOSDevice({ children, width = 402, height = 874, dark = false }) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* Dynamic Island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* Status bar */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* Content */}
+      <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>
+      {/* Home indicator */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{ width: 139, height: 5, borderRadius: 100, background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)' }} />
+      </div>
+    </div>
+  );
+}
+window.IOSDevice = IOSDevice;
+window.IOSStatusBar = IOSStatusBar;
+</script>
+
+<!-- ─── Shared tokens + atoms ──────────────────────────────────── -->
+<script type="text/babel">
+const MAD = {
+  rose50:  '#FFF5F7', rose100: '#FFE5EB', rose200: '#FFCCD9',
+  rose500: '#D4738F', rose600: '#C25E7A', rose700: '#8B4A5F',
+  cream50: '#FDFCFB', cream100:'#F8F5F2',
+  gray300: '#D4CCC4', gray500: '#9B8F85', gray700: '#5C524A', gray900: '#2A241E',
+  sage100: '#EDF5F0', sage500: '#7BA68C', sage700: '#4A6B5A',
+  error: '#C97272', warning: '#D9A86C',
+};
+
+(function injectMadStyles() {
+  if (document.getElementById('mad-styles')) return;
+  const s = document.createElement('style');
+  s.id = 'mad-styles';
+  s.textContent = `
+    :root {
+      --mad-rose-50:  ${MAD.rose50}; --mad-rose-100: ${MAD.rose100}; --mad-rose-200: ${MAD.rose200};
+      --mad-rose-500: ${MAD.rose500}; --mad-rose-600: ${MAD.rose600}; --mad-rose-700: ${MAD.rose700};
+      --mad-cream-50: ${MAD.cream50}; --mad-cream-100:${MAD.cream100};
+      --mad-gray-300: ${MAD.gray300}; --mad-gray-500: ${MAD.gray500};
+      --mad-gray-700: ${MAD.gray700}; --mad-gray-900: ${MAD.gray900};
+      --mad-sage-100: ${MAD.sage100}; --mad-sage-500: ${MAD.sage500}; --mad-sage-700: ${MAD.sage700};
+      --mad-error: ${MAD.error}; --mad-warning: ${MAD.warning};
+      --mad-serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+      --mad-sans:  'Inter', system-ui, sans-serif;
+    }
+    .mad-screen { font-family: var(--mad-sans); color: var(--mad-gray-900); }
+    .mad-h1 { font-family: var(--mad-serif); font-weight: 400; letter-spacing: -0.012em; color: var(--mad-gray-900); line-height: 1.05; margin: 0; }
+    .mad-h2 { font-family: var(--mad-serif); font-weight: 400; letter-spacing: -0.01em; color: var(--mad-gray-900); line-height: 1.1; margin: 0; }
+    .mad-eyebrow { font-family: var(--mad-sans); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--mad-gray-500); }
+    .mad-body { font-family: var(--mad-sans); font-size: 15px; line-height: 1.55; color: var(--mad-gray-700); }
+    .mad-small { font-family: var(--mad-sans); font-size: 13px; line-height: 1.5; color: var(--mad-gray-500); }
+    .mad-btn { font-family: var(--mad-sans); font-weight: 500; font-size: 15px; border: 0; cursor: pointer; padding: 15px 28px; border-radius: 999px; transition: all .15s ease; letter-spacing: 0.005em; }
+    .mad-btn-primary { background: var(--mad-rose-500); color: #fff; box-shadow: 0 2px 10px rgba(212,115,143,.25); }
+    .mad-btn-primary:hover { background: var(--mad-rose-600); box-shadow: 0 4px 14px rgba(212,115,143,.35); transform: translateY(-1px); }
+    .mad-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mad-btn-ghost { background: transparent; color: var(--mad-rose-500); border: 1.5px solid var(--mad-rose-200); }
+    .mad-btn-ghost:hover { background: var(--mad-rose-50); border-color: var(--mad-rose-500); }
+    .mad-btn-dark { background: var(--mad-gray-900); color: #fff; }
+    .mad-btn-dark:hover { background: #000; transform: translateY(-1px); }
+    .mad-link { background: none; border: 0; cursor: pointer; padding: 4px 2px; color: var(--mad-rose-500); font-family: var(--mad-sans); font-size: 14px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 0.5px; }
+    .mad-link:hover { color: var(--mad-rose-600); }
+    .mad-card { background: var(--mad-cream-100); border-radius: 22px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.03); }
+    @keyframes mad-pulse { 0%,100% { opacity: .35; } 50% { opacity: .85; } }
+    @keyframes mad-bob   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes mad-fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes mad-scan-sweep { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+    @keyframes mad-spin { to { transform: rotate(360deg); } }
+    .mad-fadein { animation: mad-fadein .35s ease-out both; }
+  `;
+  document.head.appendChild(s);
+})();
+
+const CUSHION_SHADES = [
+  { id: 'N1',   name: 'N1',   label: 'Light neutral',        hex: '#F1DDC8', undertone: 'Neutral', x: 0.55, y: 0.18, stock: 142, price: 32 },
+  { id: 'N1.5', name: 'N1.5', label: 'Light-medium neutral', hex: '#E5C8AE', undertone: 'Neutral', x: 0.58, y: 0.40, stock: 247, price: 32 },
+  { id: 'N2',   name: 'N2',   label: 'Medium neutral',       hex: '#CFB096', undertone: 'Neutral', x: 0.55, y: 0.72, stock: 0,   price: 32 },
+  { id: 'W1',   name: 'W1',   label: 'Light-medium warm',    hex: '#E8C9A8', undertone: 'Warm',    x: 0.30, y: 0.40, stock: 86,  price: 32 },
+  { id: 'W2',   name: 'W2',   label: 'Medium warm',          hex: '#CDA682', undertone: 'Warm',    x: 0.28, y: 0.72, stock: 31,  price: 32 },
+];
+
+const LIP_SHADES = [
+  { id: 'moon-rose',     name: 'Moon Rose',     short: 'MR', description: 'Cool baby pink',  hex: '#E8A8B5', x: 0.78, y: 0.18, stock: 412, price: 24 },
+  { id: 'rose-quartz',   name: 'Rose Quartz',   short: 'RQ', description: 'Rose pink',       hex: '#D17681', x: 0.62, y: 0.42, stock: 0,   price: 24 },
+  { id: 'pink-amethyst', name: 'Pink Amethyst', short: 'PA', description: 'Muted mauve',     hex: '#B17C8E', x: 0.46, y: 0.55, stock: 178, price: 24 },
+  { id: 'red-jasper',    name: 'Red Jasper',    short: 'RJ', description: 'Terracotta red',  hex: '#C04A3F', x: 0.28, y: 0.75, stock: 64,  price: 24 },
+  { id: 'coco-quartz',   name: 'Coco Quartz',   short: 'CQ', description: 'Reddish brown',   hex: '#8C513F', x: 0.18, y: 0.92, stock: 9,   price: 24 },
+];
+
+const FACE_PORTRAIT     = 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80';
+const FACE_PORTRAIT_ALT = 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=80';
+
+function stockStatus(qty) {
+  if (qty === 0) return { kind: 'out', label: 'Out of stock',          color: '--mad-error',   bg: 'rgba(201,114,114,.10)' };
+  if (qty < 30)  return { kind: 'low', label: `Low stock, ${qty} left`, color: '--mad-warning', bg: 'rgba(217,168,108,.14)' };
+  return               { kind: 'in',  label: `In stock, ${qty} units`, color: '--mad-sage-700', bg: 'var(--mad-sage-100)' };
+}
+
+function MadLogo({ color, size = 22 }) {
+  return (
+    <div style={{ fontFamily: 'var(--mad-serif)', fontSize: size, fontWeight: 500, fontStyle: 'italic',
+      letterSpacing: '-0.02em', color: color || 'var(--mad-gray-900)', lineHeight: 1, userSelect: 'none', whiteSpace: 'nowrap' }}>
+      Mad<span style={{ fontStyle: 'normal', fontFamily: 'var(--mad-sans)', fontSize: size * 0.36,
+        fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', marginLeft: 6,
+        verticalAlign: 'middle', opacity: 0.55 }}>for makeup</span>
+    </div>
+  );
+}
+
+function CloseBtn({ onClick, light = false, top = 18, right = 18 }) {
+  return (
+    <button onClick={onClick} aria-label="Close" style={{
+      position: 'absolute', top, right, width: 36, height: 36, borderRadius: 18,
+      border: 0, cursor: 'pointer',
+      background: light ? 'rgba(255,255,255,0.18)' : 'rgba(42,36,30,0.06)',
+      backdropFilter: light ? 'blur(12px)' : 'none', WebkitBackdropFilter: light ? 'blur(12px)' : 'none',
+      color: light ? '#fff' : 'var(--mad-gray-900)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 30,
+    }}>
+      <svg width="14" height="14" viewBox="0 0 14 14">
+        <path d="M1 1 L13 13 M13 1 L1 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+      </svg>
+    </button>
+  );
+}
+
+function Swatch({ hex, size = 56, selected = false, onClick, label, outOfStock = false, style = {} }) {
+  return (
+    <button onClick={onClick} style={{
+      width: size, height: size, borderRadius: '50%', cursor: onClick ? 'pointer' : 'default',
+      border: selected ? '1.5px solid var(--mad-gray-900)' : '1.5px solid rgba(0,0,0,0.06)',
+      boxShadow: selected ? '0 0 0 4px var(--mad-rose-100), 0 2px 6px rgba(0,0,0,0.06)' : '0 1px 4px rgba(0,0,0,0.08)',
+      background: hex, padding: 0, position: 'relative', transition: 'all 150ms ease', flexShrink: 0, ...style,
+    }} aria-label={label}>
+      {outOfStock && (
+        <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.55)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 10, fontWeight: 600, color: 'var(--mad-error)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Out</span>
+      )}
+    </button>
+  );
+}
+
+function StockBadge({ qty, compact = false }) {
+  const s = stockStatus(qty);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7,
+      padding: compact ? '5px 10px' : '6px 12px', borderRadius: 999,
+      background: s.kind === 'in' ? 'var(--mad-sage-100)' : s.bg,
+      color: `var(${s.color})`, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'currentColor',
+        animation: s.kind === 'in' ? 'mad-pulse 1.8s infinite ease-in-out' : 'none' }}/>
+      {s.label}
+    </span>
+  );
+}
+
+function ProgressDots({ color = '#fff' }) {
+  return (
+    <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+      {[0, 1, 2].map(i => (
+        <span key={i} style={{ width: 7, height: 7, borderRadius: '50%', background: color,
+          animation: `mad-pulse 1.2s ${i * 0.18}s infinite ease-in-out` }}/>
+      ))}
+    </div>
+  );
+}
+
+function ScatterPlot({ shades, selected, onSelect, axisLabels = ['Warm', 'Cool', 'Light', 'Deep'], height = 220 }) {
+  const [warmLabel, coolLabel, lightLabel, deepLabel] = axisLabels;
+  return (
+    <div style={{ position: 'relative', height,
+      background: 'linear-gradient(135deg, var(--mad-cream-50), var(--mad-rose-50) 100%)',
+      borderRadius: 18, padding: '14px 16px' }}>
+      <span style={{ position: 'absolute', top: 8, left: 14, fontSize: 10, fontWeight: 500, letterSpacing: '0.12em',
+        textTransform: 'uppercase', color: 'var(--mad-gray-500)' }}>{warmLabel}</span>
+      <span style={{ position: 'absolute', top: 8, right: 14, fontSize: 10, fontWeight: 500, letterSpacing: '0.12em',
+        textTransform: 'uppercase', color: 'var(--mad-gray-500)' }}>{coolLabel}</span>
+      <span style={{ position: 'absolute', bottom: 10, left: 14, fontSize: 10, fontWeight: 500, letterSpacing: '0.12em',
+        textTransform: 'uppercase', color: 'var(--mad-gray-500)', writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{lightLabel}</span>
+      <span style={{ position: 'absolute', bottom: 10, right: 14, fontSize: 10, fontWeight: 500, letterSpacing: '0.12em',
+        textTransform: 'uppercase', color: 'var(--mad-gray-500)', writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{deepLabel}</span>
+      <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+        <line x1="50%" y1="14%" x2="50%" y2="86%" stroke="rgba(91,82,74,0.10)" strokeWidth="1" strokeDasharray="2 4"/>
+        <line x1="14%" y1="50%" x2="86%" y2="50%" stroke="rgba(91,82,74,0.10)" strokeWidth="1" strokeDasharray="2 4"/>
+      </svg>
+      {shades.map(s => {
+        const isSel = selected && selected === s.id;
+        const left = 14 + s.x * (100 - 28) + '%';
+        const top  = 14 + s.y * (100 - 28) + '%';
+        return (
+          <div key={s.id} style={{ position: 'absolute', left, top, transform: 'translate(-50%, -50%)',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+            <Swatch hex={s.hex} size={44} selected={isSel}
+                    onClick={onSelect ? () => onSelect(s.id) : undefined}
+                    outOfStock={s.stock === 0} />
+            <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.04em',
+              padding: '1px 6px', borderRadius: 6,
+              background: isSel ? 'var(--mad-gray-900)' : 'transparent',
+              color: isSel ? '#fff' : 'var(--mad-gray-700)' }}>{s.name}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FacePhoto({ src, tint = null, tintOpacity = 0.18, lipShade = null, lipOpacity = 0.55, style = {} }) {
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden',
+      background: 'linear-gradient(160deg, #efd9c9, #d9b39f)', ...style }}>
+      <img src={src} alt="" referrerPolicy="no-referrer" style={{
+        position: 'absolute', inset: 0, width: '100%', height: '100%',
+        objectFit: 'cover', objectPosition: 'center 30%', display: 'block' }}/>
+      {tint && (
+        <div style={{ position: 'absolute', inset: 0, background: tint, opacity: tintOpacity,
+          mixBlendMode: 'multiply', pointerEvents: 'none' }}/>
+      )}
+      {lipShade && <LipTint hex={lipShade} opacity={lipOpacity}/>}
+    </div>
+  );
+}
+
+function LipTint({ hex, opacity = 0.55 }) {
+  return (
+    <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice"
+         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+                  pointerEvents: 'none', mixBlendMode: 'multiply', transition: 'opacity .3s ease' }}>
+      <defs>
+        <filter id="lip-soft" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="1.4"/>
+        </filter>
+      </defs>
+      <g filter="url(#lip-soft)" fill={hex} fillOpacity={opacity}>
+        <path d="M 78 198 C 84 192, 90 192, 96 196 C 99 192, 101 192, 104 196 C 110 192, 116 192, 122 198 C 118 204, 110 207, 100 207 C 90 207, 82 204, 78 198 Z"/>
+        <path d="M 80 200 C 86 213, 94 218, 100 218 C 106 218, 114 213, 120 200 C 116 208, 110 211, 100 211 C 90 211, 84 208, 80 200 Z"/>
+      </g>
+    </svg>
+  );
+}
+
+function FaceMesh({ visible = true, color = '#A8E6CF' }) {
+  const dots = React.useMemo(() => {
+    const pts = [];
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 8; c++) {
+        const x = 50 + (c - 3.5) * 5.5 + (Math.sin(r * 1.3 + c) * 1.2);
+        const y = 50 + (r - 3) * 6.5 + (Math.cos(c * 0.9 + r) * 1.0);
+        const dx = (x - 50) / 25, dy = (y - 50) / 30;
+        if (dx*dx + dy*dy <= 1.0) pts.push({ x, y, d: (r * 8 + c) * 60 });
+      }
+    }
+    return pts;
+  }, []);
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"
+         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+                  pointerEvents: 'none', opacity: visible ? 1 : 0, transition: 'opacity .4s ease' }}>
+      <defs>
+        <radialGradient id="mesh-glow" cx="50%" cy="50%" r="40%">
+          <stop offset="0%" stopColor={color} stopOpacity="0.05"/>
+          <stop offset="100%" stopColor={color} stopOpacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="50" cy="50" rx="26" ry="32" fill="url(#mesh-glow)"/>
+      <ellipse cx="50" cy="50" rx="26" ry="32" fill="none" stroke={color} strokeWidth="0.3" strokeOpacity="0.55"/>
+      {dots.slice(0, 24).map((d, i) => {
+        const next = dots[(i + 5) % dots.length];
+        return <line key={`l${i}`} x1={d.x} y1={d.y} x2={next.x} y2={next.y}
+                     stroke={color} strokeWidth="0.18" strokeOpacity="0.35"/>;
+      })}
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r="0.55" fill={color}
+                style={{ animation: `mad-pulse 1.6s ${(d.d % 1200) / 1000}s infinite ease-in-out` }}/>
+      ))}
+    </svg>
+  );
+}
+
+function LipMesh({ visible = true, color = '#fff' }) {
+  return (
+    <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice"
+         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+                  pointerEvents: 'none', opacity: visible ? 1 : 0, transition: 'opacity .4s ease' }}>
+      <g stroke={color} strokeWidth="0.8" fill="none" strokeOpacity="0.85">
+        <path d="M 78 198 C 88 192, 94 192, 100 196 C 106 192, 112 192, 122 198"/>
+        <path d="M 78 198 C 84 208, 92 218, 100 218 C 108 218, 116 208, 122 198"/>
+      </g>
+      {[[78,198],[84,194],[90,193],[96,195],[100,196],[104,195],[110,193],[116,194],[122,198],
+        [84,205],[92,212],[100,216],[108,212],[116,205]].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="0.9" fill={color} fillOpacity="0.9"
+                style={{ animation: `mad-pulse 1.4s ${i * 0.08}s infinite ease-in-out` }}/>
+      ))}
+    </svg>
+  );
+}
+
+function ScanSweep({ color = '#A8E6CF' }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, height: 110,
+        background: `linear-gradient(180deg, transparent, ${color}33 45%, ${color}AA 50%, ${color}33 55%, transparent)`,
+        filter: 'blur(0.5px)', animation: 'mad-scan-sweep 2.6s ease-in-out infinite' }}/>
+    </div>
+  );
+}
+
+function Screen({ children, background = 'var(--mad-cream-50)', dark = false, scrollable = true, style = {} }) {
+  return (
+    <div className="mad-screen mad-fadein" style={{
+      position: 'relative', width: '100%', minHeight: '100%',
+      background, color: dark ? '#fff' : 'var(--mad-gray-900)',
+      overflow: scrollable ? 'auto' : 'hidden', ...style,
+    }}>
+      {children}
+    </div>
+  );
+}
+
+function BrandHeader({ onClose, light = false }) {
+  return (
+    <div style={{ position: 'absolute', top: 60, left: 0, right: 0, height: 48,
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '0 22px', zIndex: 20 }}>
+      <MadLogo color={light ? '#fff' : undefined} />
+      <CloseBtn onClick={onClose} light={light} top={6} right={0} />
+    </div>
+  );
+}
+
+window.MAD = MAD;
+window.CUSHION_SHADES = CUSHION_SHADES;
+window.LIP_SHADES = LIP_SHADES;
+window.FACE_PORTRAIT = FACE_PORTRAIT;
+window.FACE_PORTRAIT_ALT = FACE_PORTRAIT_ALT;
+window.stockStatus = stockStatus;
+window.MadLogo = MadLogo;
+window.CloseBtn = CloseBtn;
+window.Swatch = Swatch;
+window.StockBadge = StockBadge;
+window.ProgressDots = ProgressDots;
+window.ScatterPlot = ScatterPlot;
+window.FacePhoto = FacePhoto;
+window.LipTint = LipTint;
+window.FaceMesh = FaceMesh;
+window.LipMesh = LipMesh;
+window.ScanSweep = ScanSweep;
+window.Screen = Screen;
+window.BrandHeader = BrandHeader;
+</script>
+
+<!-- ─── Cushion Flow ────────────────────────────────────────────── -->
+<script type="text/babel">
+function CushionLanding({ onStart, onManual, onClose }) {
+  return (
+    <Screen background="linear-gradient(180deg, var(--mad-cream-50) 0%, var(--mad-rose-50) 100%)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 142, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <div className="mad-eyebrow" style={{ marginBottom: 14 }}>Cushion finder</div>
+        <h1 className="mad-h1" style={{ fontSize: 44, marginBottom: 18 }}>
+          Find your shade,<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>in 10 seconds.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 32, maxWidth: 320 }}>
+          We scan your skin tone and recommend from N1, N1.5, N2, W1 or W2. No guesswork.
+        </p>
+        <button className="mad-btn mad-btn-primary" onClick={onStart} style={{ width: '100%' }}>
+          Allow camera access
+        </button>
+        <div style={{ textAlign: 'center', marginTop: 14, marginBottom: 36 }}>
+          <button className="mad-link" onClick={onManual}>Or pick a shade manually</button>
+        </div>
+        <div className="mad-card" style={{ marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
+            <span className="mad-eyebrow">The shades</span>
+            <span className="mad-small" style={{ color: 'var(--mad-gray-500)' }}>5 shades</span>
+          </div>
+          <ScatterPlot shades={CUSHION_SHADES} height={200} />
+          <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {CUSHION_SHADES.map(s => (
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Swatch hex={s.hex} size={22} />
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--mad-gray-900)', minWidth: 38 }}>{s.name}</span>
+                <span className="mad-small">{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ paddingLeft: 4 }}>
+          <div className="mad-eyebrow" style={{ marginBottom: 12 }}>How it works</div>
+          {['Camera scans your face', 'AI reads your skin RGB', 'Closest of 5 shades, recommended'].map((t, i) => (
+            <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
+              <span style={{ width: 22, height: 22, borderRadius: 11, background: 'var(--mad-rose-100)',
+                color: 'var(--mad-rose-700)', fontSize: 11, fontWeight: 600,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+              <span className="mad-body" style={{ fontSize: 14, lineHeight: 1.5 }}>{t}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mad-small" style={{ marginTop: 28, fontSize: 11, lineHeight: 1.5, color: 'var(--mad-gray-500)', maxWidth: 320 }}>
+          Camera runs on-device. We never store your photo. Virtual try-on is for reference, actual shade may vary with lighting.
+        </p>
+      </div>
+    </Screen>
+  );
+}
+
+function SampleBoxes({ visible }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"
+         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+                  pointerEvents: 'none', opacity: visible ? 1 : 0, transition: 'opacity .4s' }}>
+      <rect x="44" y="34" width="12" height="8" rx="1.5" fill="none" stroke="#A8E6CF" strokeWidth="0.35" strokeDasharray="1 1.2"/>
+      <text x="44" y="32" fontSize="2.2" fill="#A8E6CF" fontFamily="Inter">FOREHEAD</text>
+      <rect x="35" y="50" width="9" height="7" rx="1.5" fill="none" stroke="#A8E6CF" strokeWidth="0.35" strokeDasharray="1 1.2"/>
+      <text x="35" y="60" fontSize="2.2" fill="#A8E6CF" fontFamily="Inter">CHEEK</text>
+      <rect x="56" y="50" width="9" height="7" rx="1.5" fill="none" stroke="#A8E6CF" strokeWidth="0.35" strokeDasharray="1 1.2"/>
+    </svg>
+  );
+}
+
+function CushionScan({ onComplete, onCancel }) {
+  const [stage, setStage] = React.useState(0);
+  React.useEffect(() => {
+    const t1 = setTimeout(() => setStage(1), 1100);
+    const t2 = setTimeout(() => setStage(2), 2300);
+    const t3 = setTimeout(() => onComplete(), 3400);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, [onComplete]);
+  const messages = [
+    { title: 'Hold steady', sub: 'Detecting your face' },
+    { title: 'Reading skin tone', sub: 'Sampling cheek + forehead' },
+    { title: 'Matching shade', sub: 'Comparing against the 5' },
+  ];
+  return (
+    <Screen background="#1a1612" dark scrollable={false}>
+      <FacePhoto src={FACE_PORTRAIT} style={{ position: 'absolute', inset: 0 }} />
+      <div style={{ position: 'absolute', inset: 0,
+        background: 'radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0.0) 30%, rgba(0,0,0,0.55) 80%)' }}/>
+      <FaceMesh />
+      <ScanSweep />
+      <CloseBtn onClick={onCancel} light top={66} right={22} />
+      <SampleBoxes visible={stage >= 1} />
+      <div style={{ position: 'absolute', bottom: 80, left: 26, right: 26, textAlign: 'center',
+        color: '#fff', textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>
+        <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 30, fontWeight: 400,
+          lineHeight: 1.1, letterSpacing: '-0.01em', marginBottom: 8 }}>{messages[stage].title}</div>
+        <div style={{ fontFamily: 'var(--mad-sans)', fontSize: 14, opacity: 0.85, marginBottom: 18 }}>
+          {messages[stage].sub}
+        </div>
+        <ProgressDots />
+      </div>
+      <div style={{ position: 'absolute', top: 116, left: 0, right: 0,
+        display: 'flex', justifyContent: 'center', gap: 8 }}>
+        {[0,1,2].map(i => (
+          <span key={i} style={{ width: i === stage ? 22 : 6, height: 6, borderRadius: 3,
+            background: i <= stage ? 'var(--mad-rose-500)' : 'rgba(255,255,255,0.3)',
+            transition: 'all .35s ease' }}/>
+        ))}
+      </div>
+    </Screen>
+  );
+}
+
+function CushionResult({ shadeId, setShadeId, stockOverride, setStockOverride, onWaitlist, onTryAgain, onSavePhoto, onClose }) {
+  const idx = CUSHION_SHADES.findIndex(s => s.id === shadeId);
+  const shade = CUSHION_SHADES[idx] || CUSHION_SHADES[1];
+  const stock = stockOverride ?? shade.stock;
+  const status = stockStatus(stock);
+  const prev = () => setShadeId(CUSHION_SHADES[(idx - 1 + CUSHION_SHADES.length) % CUSHION_SHADES.length].id);
+  const next = () => setShadeId(CUSHION_SHADES[(idx + 1) % CUSHION_SHADES.length].id);
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26 }}>
+        <div className="mad-eyebrow" style={{ textAlign: 'center', marginBottom: 8, color: 'var(--mad-rose-700)' }}>Your match</div>
+        <h1 className="mad-h1" style={{ fontSize: 64, textAlign: 'center', marginBottom: 4 }}>{shade.name}</h1>
+        <p className="mad-small" style={{ textAlign: 'center', marginBottom: 24 }}>{shade.label} undertone</p>
+        <div style={{ position: 'relative', height: 260, borderRadius: 22, overflow: 'hidden',
+          marginBottom: 22, boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+          <FacePhoto src={FACE_PORTRAIT} tint={shade.hex} tintOpacity={0.32} />
+          <div style={{ position: 'absolute', bottom: 14, right: 14, display: 'flex', alignItems: 'center', gap: 10,
+            background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+            padding: '8px 12px 8px 8px', borderRadius: 999 }}>
+            <Swatch hex={shade.hex} size={28} />
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--mad-gray-900)' }}>{shade.name}</span>
+          </div>
+        </div>
+        <div className="mad-card" style={{ marginBottom: 22 }}>
+          <div className="mad-eyebrow" style={{ marginBottom: 8 }}>Why {shade.name}</div>
+          <p className="mad-body" style={{ fontSize: 14 }}>
+            Your skin reads {shade.undertone.toLowerCase()} (balanced pink and yellow) with {shade.label.toLowerCase()} depth. Match confidence 87%.
+          </p>
+        </div>
+        <div style={{ marginBottom: 14 }}><StockBadge qty={stock} /></div>
+        {status.kind === 'out' ? (
+          <button className="mad-btn mad-btn-primary" onClick={onWaitlist} style={{ width: '100%' }}>
+            Join the waitlist
+          </button>
+        ) : (
+          <button className="mad-btn mad-btn-dark" style={{ width: '100%',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px' }}>
+            <span>Add to cart</span>
+            <span style={{ fontWeight: 400, opacity: 0.8 }}>${shade.price}.00</span>
+          </button>
+        )}
+        <div style={{ marginTop: 28 }}>
+          <div className="mad-eyebrow" style={{ marginBottom: 12, textAlign: 'center' }}>Try another</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            background: 'var(--mad-cream-100)', borderRadius: 999, padding: 6 }}>
+            <button onClick={prev} aria-label="Previous" style={{ width: 38, height: 38, borderRadius: 19,
+              border: 0, background: 'transparent', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mad-gray-700)' }}>
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 1L3 7l6 6" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              {CUSHION_SHADES.map(s => (
+                <button key={s.id} onClick={() => setShadeId(s.id)} style={{ border: 0, background: 'transparent',
+                  padding: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                  <Swatch hex={s.hex} size={28} selected={s.id === shade.id} />
+                  <span style={{ fontSize: 10, fontWeight: 600,
+                    color: s.id === shade.id ? 'var(--mad-gray-900)' : 'var(--mad-gray-500)' }}>{s.name}</span>
+                </button>
+              ))}
+            </div>
+            <button onClick={next} aria-label="Next" style={{ width: 38, height: 38, borderRadius: 19,
+              border: 0, background: 'transparent', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mad-gray-700)' }}>
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M5 1l6 6-6 6" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 24, marginBottom: 16 }}>
+          <button className="mad-btn mad-btn-ghost" onClick={onTryAgain} style={{ flex: 1, padding: '13px 14px', fontSize: 14 }}>Try again</button>
+          <button className="mad-btn mad-btn-ghost" onClick={onSavePhoto} style={{ flex: 1, padding: '13px 14px', fontSize: 14 }}>Save photo</button>
+        </div>
+        <div style={{ marginTop: 18, padding: '10px 12px', background: 'rgba(0,0,0,0.025)', borderRadius: 12,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: 11, color: 'var(--mad-gray-500)', letterSpacing: '0.04em' }}>DEMO: force out of stock</span>
+          <button onClick={() => setStockOverride(stock === 0 ? null : 0)} style={{
+            border: 0, background: stock === 0 ? 'var(--mad-rose-500)' : 'var(--mad-gray-300)',
+            color: '#fff', fontSize: 11, padding: '5px 12px', borderRadius: 999, cursor: 'pointer', fontWeight: 600 }}>
+            {stock === 0 ? 'On' : 'Off'}
+          </button>
+        </div>
+        <div style={{ height: 60 }}/>
+      </div>
+    </Screen>
+  );
+}
+
+function CushionWaitlist({ shadeId, onBack, onClose }) {
+  const shade = CUSHION_SHADES.find(s => s.id === shadeId) || CUSHION_SHADES[2];
+  const [email, setEmail] = React.useState('');
+  const [submitted, setSubmitted] = React.useState(false);
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <button onClick={onBack} className="mad-link" style={{ marginBottom: 18,
+          textDecoration: 'none', color: 'var(--mad-gray-500)', fontSize: 13 }}>← Back to result</button>
+        <div className="mad-eyebrow" style={{ marginBottom: 12, color: 'var(--mad-error)' }}>Sold out for now</div>
+        <h1 className="mad-h1" style={{ fontSize: 38, marginBottom: 16 }}>
+          {shade.name} is in<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>high demand.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 28, maxWidth: 320 }}>
+          Drop your email and we'll ping you the second it restocks. No spam, just the shade.
+        </p>
+        <div className="mad-card" style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 26 }}>
+          <Swatch hex={shade.hex} size={56} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--mad-gray-900)', marginBottom: 2 }}>
+              Mad Cushion · {shade.name}
+            </div>
+            <div className="mad-small">{shade.label} undertone</div>
+          </div>
+          <StockBadge qty={0} compact />
+        </div>
+        {submitted ? (
+          <div style={{ background: 'var(--mad-sage-100)', borderRadius: 18, padding: '22px 20px',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--mad-sage-500)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7l5 5L17 2" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
+            <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 22, color: 'var(--mad-sage-700)' }}>You're on the list.</div>
+            <div className="mad-small" style={{ color: 'var(--mad-sage-700)', maxWidth: 240 }}>
+              Position #47 in the queue. Estimated restock: June 1.
+            </div>
+            <button className="mad-link" onClick={onBack} style={{ marginTop: 6, color: 'var(--mad-sage-700)' }}>Back to shade preview</button>
+          </div>
+        ) : (
+          <>
+            <label className="mad-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Email address</label>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '15px 18px',
+                border: '1.5px solid var(--mad-gray-300)', borderRadius: 14,
+                fontFamily: 'var(--mad-sans)', fontSize: 15, color: 'var(--mad-gray-900)',
+                background: '#fff', outline: 'none', marginBottom: 14 }}
+              onFocus={e => e.currentTarget.style.borderColor = 'var(--mad-rose-500)'}
+              onBlur={e => e.currentTarget.style.borderColor = 'var(--mad-gray-300)'}/>
+            <button className="mad-btn mad-btn-primary" style={{ width: '100%' }}
+                    disabled={!email.includes('@')} onClick={() => setSubmitted(true)}>Notify me</button>
+            <p className="mad-small" style={{ marginTop: 18, fontSize: 12 }}>You'll be notified once. We won't send anything else.</p>
+          </>
+        )}
+        <div style={{ marginTop: 36, padding: 18, borderRadius: 18, background: 'var(--mad-rose-50)', border: '1px solid var(--mad-rose-100)' }}>
+          <div className="mad-eyebrow" style={{ color: 'var(--mad-rose-700)', marginBottom: 8 }}>Demand signal</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 8 }}>
+            <span style={{ fontFamily: 'var(--mad-serif)', fontSize: 34, color: 'var(--mad-gray-900)' }}>312</span>
+            <span className="mad-small">people waiting on {shade.name}</span>
+          </div>
+          <div style={{ height: 4, borderRadius: 2, background: 'rgba(212,115,143,0.18)', overflow: 'hidden' }}>
+            <div style={{ width: '78%', height: '100%', background: 'var(--mad-rose-500)' }}/>
+          </div>
+          <p className="mad-small" style={{ marginTop: 8, fontSize: 11 }}>Restock prioritized based on waitlist size.</p>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function CushionManual({ shadeId, setShadeId, onConfirm, onBack, onClose }) {
+  const shade = CUSHION_SHADES.find(s => s.id === shadeId) || CUSHION_SHADES[1];
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <button onClick={onBack} className="mad-link" style={{ marginBottom: 14,
+          textDecoration: 'none', color: 'var(--mad-gray-500)', fontSize: 13 }}>← Back</button>
+        <h1 className="mad-h1" style={{ fontSize: 36, marginBottom: 8 }}>Pick your shade<br/>manually.</h1>
+        <p className="mad-body" style={{ marginBottom: 26 }}>Tap a swatch to preview. Position reflects undertone and depth.</p>
+        <ScatterPlot shades={CUSHION_SHADES} selected={shade.id} onSelect={setShadeId} height={280} />
+        <div style={{ marginTop: 24, display: 'flex', gap: 16, alignItems: 'center',
+          background: '#fff', borderRadius: 18, padding: 16, border: '1px solid var(--mad-cream-100)' }}>
+          <Swatch hex={shade.hex} size={56} selected />
+          <div style={{ flex: 1 }}>
+            <div className="mad-eyebrow" style={{ marginBottom: 2 }}>Selected</div>
+            <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 26, lineHeight: 1, color: 'var(--mad-gray-900)' }}>{shade.name}</div>
+            <div className="mad-small" style={{ marginTop: 4 }}>{shade.label}</div>
+          </div>
+        </div>
+        <button className="mad-btn mad-btn-primary" onClick={onConfirm} style={{ width: '100%', marginTop: 22 }}>
+          See {shade.name} on a face
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+function CushionSavePhoto({ shadeId, onBack, onClose }) {
+  const shade = CUSHION_SHADES.find(s => s.id === shadeId) || CUSHION_SHADES[1];
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <button onClick={onBack} className="mad-link" style={{ marginBottom: 14,
+          textDecoration: 'none', color: 'var(--mad-gray-500)', fontSize: 13 }}>← Back</button>
+        <h1 className="mad-h1" style={{ fontSize: 32, marginBottom: 6 }}>Saved. Share it,<br/>or keep it for you.</h1>
+        <p className="mad-body" style={{ marginBottom: 24 }}>{shade.name} on your face, watermarked.</p>
+        <div style={{ position: 'relative', height: 360, borderRadius: 22, overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+          <FacePhoto src={FACE_PORTRAIT} tint={shade.hex} tintOpacity={0.30} />
+          <div style={{ position: 'absolute', bottom: 16, right: 16,
+            display: 'flex', alignItems: 'center', gap: 8, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
+            <MadLogo color="#fff" size={16}/>
+          </div>
+          <div style={{ position: 'absolute', bottom: 16, left: 16,
+            background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)',
+            padding: '6px 12px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Swatch hex={shade.hex} size={20}/>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--mad-gray-900)' }}>{shade.name}</span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
+          <button className="mad-btn mad-btn-ghost" style={{ flex: 1, padding: '13px 14px', fontSize: 14 }}>Download</button>
+          <button className="mad-btn mad-btn-ghost" style={{ flex: 1, padding: '13px 14px', fontSize: 14 }}>Share</button>
+        </div>
+        <button className="mad-btn mad-btn-primary" style={{ width: '100%', marginTop: 12 }}>
+          Add to cart, ${shade.price}.00
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+function CushionFlow({ initialScreen = 'landing', initialShade = 'N1.5', onExit }) {
+  const [screen, setScreen] = React.useState(initialScreen);
+  const [shadeId, setShadeId] = React.useState(initialShade);
+  const [stockOverride, setStockOverride] = React.useState(null);
+  const close = () => { if (onExit) onExit(); else { setScreen('landing'); setStockOverride(null); } };
+  return (
+    <>
+      {screen === 'landing'  && <CushionLanding onStart={() => setScreen('scan')} onManual={() => setScreen('manual')} onClose={close}/>}
+      {screen === 'scan'     && <CushionScan onComplete={() => setScreen('result')} onCancel={() => setScreen('landing')}/>}
+      {screen === 'result'   && <CushionResult shadeId={shadeId} setShadeId={setShadeId}
+                                  stockOverride={stockOverride} setStockOverride={setStockOverride}
+                                  onWaitlist={() => setScreen('waitlist')} onTryAgain={() => setScreen('scan')}
+                                  onSavePhoto={() => setScreen('save')} onClose={close}/>}
+      {screen === 'waitlist' && <CushionWaitlist shadeId={shadeId} onBack={() => setScreen('result')} onClose={close}/>}
+      {screen === 'manual'   && <CushionManual shadeId={shadeId} setShadeId={setShadeId}
+                                  onConfirm={() => setScreen('result')} onBack={() => setScreen('landing')} onClose={close}/>}
+      {screen === 'save'     && <CushionSavePhoto shadeId={shadeId} onBack={() => setScreen('result')} onClose={close}/>}
+    </>
+  );
+}
+window.CushionFlow = CushionFlow;
+</script>
+
+<!-- ─── Lip Oil Flow ───────────────────────────────────────────── -->
+<script type="text/babel">
+function LipOilLanding({ onStart, onClose }) {
+  return (
+    <Screen background="linear-gradient(180deg, var(--mad-cream-50) 0%, var(--mad-rose-50) 100%)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 142, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <div className="mad-eyebrow" style={{ marginBottom: 14 }}>Lip oil try-on</div>
+        <h1 className="mad-h1" style={{ fontSize: 44, marginBottom: 18 }}>
+          Try every shade,<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>in real time.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 32, maxWidth: 320 }}>
+          Swipe through five lip oils. See what they look like on your mouth, instantly.
+        </p>
+        <button className="mad-btn mad-btn-primary" onClick={onStart} style={{ width: '100%' }}>Start try-on</button>
+        <div style={{ marginTop: 36, marginBottom: 20 }}>
+          <div className="mad-eyebrow" style={{ marginBottom: 14 }}>The five</div>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between' }}>
+            {LIP_SHADES.map(s => (
+              <div key={s.id} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                <Swatch hex={s.hex} size={52} />
+                <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--mad-gray-700)', textAlign: 'center', lineHeight: 1.15 }}>{s.short}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mad-card" style={{ marginTop: 18 }}>
+          <div className="mad-eyebrow" style={{ marginBottom: 12 }}>Shades, by undertone</div>
+          <ScatterPlot shades={LIP_SHADES} height={220} axisLabels={['Warm', 'Cool', 'Light', 'Deep']} />
+          <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {LIP_SHADES.map(s => (
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Swatch hex={s.hex} size={22} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--mad-gray-900)' }}>{s.name}</div>
+                  <div className="mad-small" style={{ fontSize: 11 }}>{s.description}</div>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--mad-gray-500)' }}>${s.price}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="mad-small" style={{ marginTop: 24, fontSize: 11, lineHeight: 1.5, color: 'var(--mad-gray-500)', maxWidth: 320 }}>
+          Camera runs on-device. We never store your photo or face data.
+        </p>
+      </div>
+    </Screen>
+  );
+}
+
+function DockBtn({ icon, label, onClick }) {
+  return (
+    <button onClick={onClick} style={{
+      background: 'rgba(255,255,255,0.12)', color: '#fff', border: 0, cursor: 'pointer',
+      borderRadius: 999, padding: '10px 14px', fontFamily: 'var(--mad-sans)',
+      fontWeight: 500, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {icon} {label}
+    </button>
+  );
+}
+
+function LipOilTryOn({ shadeId, setShadeId, onSave, onAddToCart, onClose, onWaitlist }) {
+  const idx = LIP_SHADES.findIndex(s => s.id === shadeId);
+  const shade = LIP_SHADES[idx] || LIP_SHADES[0];
+  const [meshOn, setMeshOn] = React.useState(true);
+  const [scanned, setScanned] = React.useState(false);
+  React.useEffect(() => {
+    const t = setTimeout(() => setScanned(true), 1400);
+    const t2 = setTimeout(() => setMeshOn(false), 2200);
+    return () => { clearTimeout(t); clearTimeout(t2); };
+  }, []);
+  const touchRef = React.useRef({ x: 0, t: 0, active: false });
+  const onTouchStart = (e) => { const t = e.touches[0]; touchRef.current = { x: t.clientX, t: Date.now(), active: true }; };
+  const onTouchEnd = (e) => {
+    if (!touchRef.current.active) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchRef.current.x;
+    touchRef.current.active = false;
+    if (Math.abs(dx) < 30) return;
+    if (dx < 0) setShadeId(LIP_SHADES[(idx + 1) % LIP_SHADES.length].id);
+    else        setShadeId(LIP_SHADES[(idx - 1 + LIP_SHADES.length) % LIP_SHADES.length].id);
+  };
+  const stock = shade.stock;
+  const status = stockStatus(stock);
+  return (
+    <Screen background="#1a1612" dark scrollable={false}>
+      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
+           style={{ position: 'absolute', inset: 0, touchAction: 'pan-y' }}>
+        <FacePhoto src={FACE_PORTRAIT} lipShade={shade.hex} lipOpacity={scanned ? 0.62 : 0.0}
+                   style={{ position: 'absolute', inset: 0 }}/>
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none',
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.55) 100%)' }}/>
+        <LipMesh visible={meshOn} />
+      </div>
+      <CloseBtn onClick={onClose} light top={66} right={22} />
+      <button onClick={() => setMeshOn(v => !v)} style={{
+        position: 'absolute', top: 66, left: 22, height: 36, padding: '0 14px',
+        borderRadius: 18, border: 0, cursor: 'pointer', background: 'rgba(255,255,255,0.18)',
+        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+        color: '#fff', fontSize: 12, fontWeight: 500, letterSpacing: '0.03em',
+        zIndex: 30, display: 'flex', alignItems: 'center', gap: 7 }}>
+        <span style={{ width: 6, height: 6, borderRadius: 3, background: meshOn ? '#A8E6CF' : 'rgba(255,255,255,0.4)' }}/>
+        {meshOn ? 'Tracking lips' : 'Mesh off'}
+      </button>
+      <div style={{ position: 'absolute', top: 124, left: 0, right: 0, textAlign: 'center',
+        color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.5)', pointerEvents: 'none' }}>
+        <div key={shade.id} className="mad-fadein" style={{ fontFamily: 'var(--mad-serif)', fontSize: 36,
+          fontWeight: 400, letterSpacing: '-0.01em', lineHeight: 1 }}>{shade.name}</div>
+        <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4, fontFamily: 'var(--mad-sans)' }}>{shade.description}</div>
+      </div>
+      <div style={{ position: 'absolute', top: 220, left: 0, right: 0, textAlign: 'center',
+        color: 'rgba(255,255,255,0.55)', fontSize: 11, letterSpacing: '0.14em',
+        textTransform: 'uppercase', fontWeight: 500 }}>← Swipe to switch →</div>
+      <div style={{ position: 'absolute', bottom: 50, left: 14, right: 14,
+        borderRadius: 28, padding: '18px 18px 20px',
+        background: 'rgba(20,16,14,0.55)', backdropFilter: 'blur(20px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+        border: '0.5px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', zIndex: 25 }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 14, justifyContent: 'space-between' }}>
+          {LIP_SHADES.map(s => (
+            <button key={s.id} onClick={() => setShadeId(s.id)} style={{
+              flex: 1, border: 0, background: 'transparent', cursor: 'pointer',
+              padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+              <div style={{ position: 'relative', width: 44, height: 44, borderRadius: 22, background: s.hex,
+                border: s.id === shade.id ? '1.5px solid #fff' : '1.5px solid transparent',
+                boxShadow: s.id === shade.id ? '0 0 0 3px rgba(255,255,255,0.18)' : 'none',
+                transition: 'all 150ms ease' }}>
+                {s.stock === 0 && (
+                  <span style={{ position: 'absolute', top: -3, right: -3, width: 14, height: 14,
+                    borderRadius: 7, background: 'var(--mad-error)', color: '#fff',
+                    fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: '1.5px solid #1a1612' }}>!</span>
+                )}
+              </div>
+              <span style={{ fontSize: 10, fontWeight: 600, color: s.id === shade.id ? '#fff' : 'rgba(255,255,255,0.55)' }}>
+                {s.short}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'rgba(255,255,255,0.55)',
+              letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+              {status.kind === 'in' ? 'In stock' : status.kind === 'low' ? 'Low stock' : 'Sold out'}
+            </div>
+            <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 22, color: '#fff', lineHeight: 1.1 }}>
+              ${shade.price}.00
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <DockBtn label="Save" onClick={onSave} icon={
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1h6l2 2v10l-5-3-5 3V1h2" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            }/>
+            {stock === 0 ? (
+              <button onClick={onWaitlist} style={{ background: 'var(--mad-error)', color: '#fff',
+                border: 0, cursor: 'pointer', borderRadius: 999, padding: '10px 18px',
+                fontFamily: 'var(--mad-sans)', fontWeight: 600, fontSize: 13 }}>Join waitlist</button>
+            ) : (
+              <button onClick={onAddToCart} style={{ background: '#fff', color: 'var(--mad-gray-900)',
+                border: 0, cursor: 'pointer', borderRadius: 999, padding: '10px 18px',
+                fontFamily: 'var(--mad-sans)', fontWeight: 600, fontSize: 13 }}>Add to cart</button>
+            )}
+          </div>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function LipOilSavePhoto({ shadeId, onBack, onClose, onAddToCart }) {
+  const shade = LIP_SHADES.find(s => s.id === shadeId) || LIP_SHADES[0];
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <button onClick={onBack} className="mad-link" style={{ marginBottom: 14,
+          textDecoration: 'none', color: 'var(--mad-gray-500)', fontSize: 13 }}>← Back to try-on</button>
+        <h1 className="mad-h1" style={{ fontSize: 32, marginBottom: 6 }}>
+          Saved. <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>Share it.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 22 }}>{shade.name} on your lips, with the Mad watermark.</p>
+        <div style={{ position: 'relative', height: 380, borderRadius: 22, overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+          <FacePhoto src={FACE_PORTRAIT} lipShade={shade.hex} lipOpacity={0.62}/>
+          <div style={{ position: 'absolute', bottom: 18, right: 18,
+            display: 'flex', alignItems: 'center', gap: 8, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
+            <MadLogo color="#fff" size={16}/>
+          </div>
+          <div style={{ position: 'absolute', bottom: 18, left: 18,
+            background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)',
+            padding: '6px 12px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Swatch hex={shade.hex} size={20}/>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--mad-gray-900)' }}>{shade.name}</span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
+          {['Download', 'Instagram', 'Copy link'].map((label, i) => (
+            <button key={label} style={{ flex: 1, padding: '13px 8px', fontSize: 13, fontWeight: 500,
+              fontFamily: 'var(--mad-sans)', cursor: 'pointer',
+              border: i === 1 ? 0 : '1.5px solid var(--mad-rose-200)',
+              background: i === 1 ? 'var(--mad-rose-500)' : 'transparent',
+              color: i === 1 ? '#fff' : 'var(--mad-rose-500)', borderRadius: 999 }}>{label}</button>
+          ))}
+        </div>
+        <div className="mad-card" style={{ marginTop: 22, display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Swatch hex={shade.hex} size={48}/>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--mad-gray-900)' }}>Mad Lip Oil · {shade.name}</div>
+            <div className="mad-small" style={{ fontSize: 12 }}>{shade.description}</div>
+            <div style={{ marginTop: 4 }}><StockBadge qty={shade.stock} compact /></div>
+          </div>
+        </div>
+        <button className="mad-btn mad-btn-primary" onClick={onAddToCart}
+                style={{ width: '100%', marginTop: 14,
+                         display: 'flex', justifyContent: 'space-between', padding: '15px 22px' }}>
+          <span>Add to cart</span><span style={{ opacity: 0.85, fontWeight: 400 }}>${shade.price}.00</span>
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+function LipOilWaitlist({ shadeId, onBack, onClose }) {
+  const shade = LIP_SHADES.find(s => s.id === shadeId) || LIP_SHADES[0];
+  const [email, setEmail] = React.useState('');
+  const [submitted, setSubmitted] = React.useState(false);
+  return (
+    <Screen background="var(--mad-cream-50)">
+      <BrandHeader onClose={onClose} />
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 60 }}>
+        <button onClick={onBack} className="mad-link" style={{ marginBottom: 18,
+          textDecoration: 'none', color: 'var(--mad-gray-500)', fontSize: 13 }}>← Back</button>
+        <div className="mad-eyebrow" style={{ marginBottom: 12, color: 'var(--mad-error)' }}>Sold out</div>
+        <h1 className="mad-h1" style={{ fontSize: 38, marginBottom: 14 }}>
+          {shade.name} is<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>flying off shelves.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 26 }}>Drop your email. We restock fast.</p>
+        <div className="mad-card" style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+          <Swatch hex={shade.hex} size={56} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 15 }}>Mad Lip Oil · {shade.name}</div>
+            <div className="mad-small">{shade.description}</div>
+          </div>
+          <StockBadge qty={0} compact />
+        </div>
+        {submitted ? (
+          <div style={{ background: 'var(--mad-sage-100)', borderRadius: 18, padding: '22px 20px',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--mad-sage-500)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7l5 5L17 2" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
+            <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 22, color: 'var(--mad-sage-700)' }}>You're on the list.</div>
+            <div className="mad-small" style={{ color: 'var(--mad-sage-700)' }}>Position #18. Restock typically arrives in 2 weeks.</div>
+          </div>
+        ) : (
+          <>
+            <label className="mad-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Email</label>
+            <input value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '15px 18px',
+                border: '1.5px solid var(--mad-gray-300)', borderRadius: 14,
+                fontFamily: 'var(--mad-sans)', fontSize: 15, background: '#fff', outline: 'none', marginBottom: 14 }}/>
+            <button className="mad-btn mad-btn-primary" style={{ width: '100%' }}
+                    disabled={!email.includes('@')} onClick={() => setSubmitted(true)}>Notify me</button>
+          </>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+function Toast({ message, visible }) {
+  return (
+    <div style={{ position: 'absolute', bottom: visible ? 130 : 70, left: '50%',
+      transform: 'translateX(-50%)', background: 'var(--mad-gray-900)', color: '#fff',
+      padding: '12px 22px', borderRadius: 999, fontFamily: 'var(--mad-sans)', fontSize: 13,
+      fontWeight: 500, boxShadow: '0 12px 30px rgba(0,0,0,0.25)',
+      opacity: visible ? 1 : 0, transition: 'all .3s ease',
+      pointerEvents: 'none', zIndex: 100, whiteSpace: 'nowrap' }}>{message}</div>
+  );
+}
+
+function LipOilFlow({ initialScreen = 'landing', initialShade = 'rose-quartz', onExit }) {
+  const [screen, setScreen] = React.useState(initialScreen);
+  const [shadeId, setShadeId] = React.useState(initialShade);
+  const [toast, setToast] = React.useState(null);
+  const close = () => { if (onExit) onExit(); else setScreen('landing'); };
+  const addToCart = () => { setToast('Added to cart'); setTimeout(() => setToast(null), 1800); };
+  return (
+    <>
+      {screen === 'landing'  && <LipOilLanding onStart={() => setScreen('tryon')} onClose={close}/>}
+      {screen === 'tryon'    && <LipOilTryOn shadeId={shadeId} setShadeId={setShadeId}
+                                     onSave={() => setScreen('save')} onAddToCart={addToCart}
+                                     onWaitlist={() => setScreen('waitlist')} onClose={close}/>}
+      {screen === 'save'     && <LipOilSavePhoto shadeId={shadeId} onBack={() => setScreen('tryon')}
+                                     onAddToCart={addToCart} onClose={close}/>}
+      {screen === 'waitlist' && <LipOilWaitlist shadeId={shadeId} onBack={() => setScreen('tryon')} onClose={close}/>}
+      <Toast message={toast || ''} visible={!!toast}/>
+    </>
+  );
+}
+window.LipOilFlow = LipOilFlow;
+</script>
+
+<!-- ─── Direction Variants ─────────────────────────────────────── -->
+<script type="text/babel">
+function VariantCushionEditorialBare({ shadeId = 'N1.5' }) {
+  const shade = CUSHION_SHADES.find(s => s.id === shadeId) || CUSHION_SHADES[1];
+  return (
+    <Screen background="var(--mad-cream-50)" scrollable={false}>
+      <div style={{ position: 'absolute', top: 56, left: 0, right: 0,
+        display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0 26px', zIndex: 20 }}>
+        <MadLogo size={18}/>
+      </div>
+      <div style={{ position: 'absolute', top: 110, left: 0, right: 0, height: 460, overflow: 'hidden' }}>
+        <FacePhoto src={FACE_PORTRAIT} tint={shade.hex} tintOpacity={0.30} />
+        <div style={{ position: 'absolute', inset: 0,
+          background: 'linear-gradient(180deg, transparent 50%, var(--mad-cream-50) 100%)' }}/>
+      </div>
+      <div style={{ position: 'absolute', top: 130, left: 26,
+        background: 'rgba(253,252,251,0.92)', backdropFilter: 'blur(10px)',
+        padding: '8px 16px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        <Swatch hex={shade.hex} size={24}/>
+        <span style={{ fontFamily: 'var(--mad-sans)', fontSize: 11, fontWeight: 600,
+          letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--mad-gray-900)' }}>
+          Match · {shade.name}
+        </span>
+      </div>
+      <div style={{ position: 'absolute', bottom: 138, left: 26, right: 26 }}>
+        <div className="mad-eyebrow" style={{ marginBottom: 10 }}>You wear</div>
+        <h1 className="mad-h1" style={{ fontSize: 88, lineHeight: 0.95, marginBottom: 14, fontWeight: 300, letterSpacing: '-0.025em' }}>
+          <em>{shade.name}</em>
+        </h1>
+        <p className="mad-body" style={{ fontSize: 15, marginBottom: 22, maxWidth: 300 }}>
+          {shade.label} neutral. Pink and yellow, balanced. 87% confidence.
+        </p>
+        <button className="mad-btn mad-btn-dark" style={{ width: '100%',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 22px' }}>
+          <span>Add to cart</span><span style={{ opacity: 0.85, fontWeight: 400 }}>${shade.price}</span>
+        </button>
+        <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <StockBadge qty={shade.stock} compact/>
+          <span className="mad-small" style={{ fontSize: 11 }}>·</span>
+          <button className="mad-link" style={{ fontSize: 12 }}>See all 5 shades</button>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function VariantLipOilSideRailBare({ shadeId = 'pink-amethyst' }) {
+  const [active, setActive] = React.useState(shadeId);
+  const current = LIP_SHADES.find(s => s.id === active) || LIP_SHADES[2];
+  return (
+    <Screen background="#1a1612" dark scrollable={false}>
+      <FacePhoto src={FACE_PORTRAIT} lipShade={current.hex} lipOpacity={0.62} style={{ position: 'absolute', inset: 0 }}/>
+      <div style={{ position: 'absolute', inset: 0,
+        background: 'linear-gradient(90deg, transparent 60%, rgba(0,0,0,0.45) 100%)' }}/>
+      <div style={{ position: 'absolute', top: 66, left: 22, right: 22,
+        display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <MadLogo color="#fff" size={18}/>
+      </div>
+      <div style={{ position: 'absolute', right: 18, top: 130, bottom: 230,
+        width: 64, display: 'flex', flexDirection: 'column',
+        background: 'rgba(20,16,14,0.55)', backdropFilter: 'blur(20px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+        border: '0.5px solid rgba(255,255,255,0.1)',
+        borderRadius: 36, padding: '20px 8px', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+        {LIP_SHADES.map(s => (
+          <button key={s.id} onClick={() => setActive(s.id)} style={{
+            width: 48, height: 48, borderRadius: 24,
+            border: s.id === current.id ? '1.5px solid #fff' : '1.5px solid transparent',
+            boxShadow: s.id === current.id ? '0 0 0 3px rgba(255,255,255,0.2)' : 'none',
+            background: s.hex, cursor: 'pointer', padding: 0, transition: 'all .15s ease' }} aria-label={s.name}/>
+        ))}
+      </div>
+      <div style={{ position: 'absolute', bottom: 138, left: 22, right: 100 }}>
+        <div className="mad-eyebrow" style={{ color: 'rgba(255,255,255,0.6)', marginBottom: 4 }}>On you now</div>
+        <h1 className="mad-h1" style={{ color: '#fff', fontSize: 38, marginBottom: 2 }}>{current.name}</h1>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 8 }}>
+          <span style={{ fontFamily: 'var(--mad-serif)', fontSize: 20, color: '#fff' }}>${current.price}</span>
+          <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
+            {current.stock > 0 ? `${current.stock} left` : 'Sold out'}
+          </span>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function VariantCushionMagazineBare() {
+  return (
+    <Screen background="var(--mad-rose-50)">
+      <div style={{ position: 'absolute', top: 60, left: 26, right: 26,
+        display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 20 }}>
+        <MadLogo size={20}/>
+      </div>
+      <div style={{ paddingTop: 130, paddingLeft: 26, paddingRight: 26, paddingBottom: 130 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: -10 }}>
+          <span style={{ fontFamily: 'var(--mad-serif)', fontSize: 180, fontWeight: 300,
+            lineHeight: 0.85, color: 'var(--mad-rose-500)', letterSpacing: '-0.05em' }}>5</span>
+          <div style={{ paddingBottom: 16 }}>
+            <div className="mad-eyebrow">Shades</div>
+            <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 22, fontStyle: 'italic',
+              color: 'var(--mad-gray-900)', lineHeight: 1 }}>One match.</div>
+          </div>
+        </div>
+        <h1 className="mad-h1" style={{ fontSize: 40, marginBottom: 18, marginTop: 18 }}>
+          Skin tones aren't<br/>infinite. Your<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>match isn't either.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 26, maxWidth: 320 }}>
+          We made five cushions covering every undertone. Ten-second scan finds yours.
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 50, alignItems: 'flex-end' }}>
+          {CUSHION_SHADES.map((s, i) => (
+            <div key={s.id} style={{ flex: 1, height: i === 1 ? 84 : 64,
+              background: s.hex, borderRadius: '40px 40px 4px 4px', position: 'relative',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <span style={{ position: 'absolute', bottom: -22, left: 0, right: 0, textAlign: 'center',
+                fontSize: 11, fontWeight: 600, color: 'var(--mad-gray-700)' }}>{s.name}</span>
+            </div>
+          ))}
+        </div>
+        <button className="mad-btn mad-btn-primary" style={{ width: '100%' }}>Scan my face</button>
+        <div style={{ textAlign: 'center', marginTop: 12 }}>
+          <button className="mad-link">Or pick a shade manually</button>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+window.VariantCushionEditorialBare = VariantCushionEditorialBare;
+window.VariantLipOilSideRailBare = VariantLipOilSideRailBare;
+window.VariantCushionMagazineBare = VariantCushionMagazineBare;
+</script>
+
+<!-- ─── Launcher + PhoneStage + App ───────────────────────────── -->
+<script type="text/babel">
+function PhoneStage({ children, bg = 'var(--mad-cream-100)' }) {
+  const PW = 402, PH = 874;
+  const [scale, setScale] = React.useState(1);
+  React.useEffect(() => {
+    const recalc = () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const margin = vw < 600 ? 0 : 32;
+      const s = Math.min((vw - margin) / PW, (vh - margin) / PH);
+      setScale(Math.min(1.15, s));
+    };
+    recalc();
+    window.addEventListener('resize', recalc);
+    return () => window.removeEventListener('resize', recalc);
+  }, []);
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: bg,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <div style={{ width: PW, height: PH, transform: `scale(${scale})`, transformOrigin: 'center center' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function CushionPreview() {
+  return (
+    <div style={{ position: 'absolute', inset: 0,
+      background: 'linear-gradient(135deg, #F8F5F2, #FFE5EB)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ position: 'relative', width: 80, height: 80 }}>
+        {CUSHION_SHADES.map((s, i) => (
+          <div key={s.id} style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20,
+            background: s.hex, border: '2px solid #fff', boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+            left: [10, 36, 0, 22, 44][i], top: [4, 12, 32, 38, 48][i],
+            transform: `rotate(${(i - 2) * 6}deg)` }}/>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LipOilPreview() {
+  return (
+    <div style={{ position: 'absolute', inset: 0,
+      background: 'linear-gradient(160deg, #1a1612 0%, #2a1a1f 100%)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg viewBox="0 0 80 60" width="78" height="58">
+        <defs>
+          <linearGradient id="lipgrad" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#E8A8B5"/>
+            <stop offset="50%" stopColor="#D17681"/>
+            <stop offset="100%" stopColor="#8C513F"/>
+          </linearGradient>
+        </defs>
+        <path d="M 16 28 C 22 21, 30 21, 36 26 C 39 22, 41 22, 44 26 C 50 21, 58 21, 64 28 C 60 38, 50 45, 40 45 C 30 45, 20 38, 16 28 Z"
+              fill="url(#lipgrad)" opacity="0.95"/>
+        {[[16,28],[24,24],[32,22],[40,24],[48,22],[56,24],[64,28]].map(([x,y], i) => (
+          <circle key={i} cx={x} cy={y} r="1.2" fill="#fff" opacity="0.55"/>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function VariantsPreview() {
+  return (
+    <div style={{ position: 'absolute', inset: 0,
+      background: 'linear-gradient(140deg, #FDFCFB 0%, #FFF5F7 100%)',
+      padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr 1fr', gap: 6 }}>
+      <div style={{ background: 'var(--mad-gray-900)', borderRadius: 6 }}/>
+      <div style={{ background: 'var(--mad-rose-500)', borderRadius: 6,
+        display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ fontFamily: 'var(--mad-serif)', color: '#fff', fontSize: 14, fontStyle: 'italic' }}>A</span>
+      </div>
+      <div style={{ background: 'var(--mad-rose-100)', borderRadius: 6,
+        display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ fontFamily: 'var(--mad-serif)', color: 'var(--mad-rose-700)', fontSize: 14, fontStyle: 'italic' }}>B</span>
+      </div>
+      <div style={{ background: '#1a1612', borderRadius: 6,
+        display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ fontFamily: 'var(--mad-serif)', color: '#fff', fontSize: 14, fontStyle: 'italic' }}>C</span>
+      </div>
+    </div>
+  );
+}
+
+function LauncherCard({ tag, title, sub, kind, onClick }) {
+  const [hovered, setHovered] = React.useState(false);
+  return (
+    <button onClick={onClick} style={{
+      position: 'relative', display: 'flex', alignItems: 'stretch',
+      padding: 0, border: 0, cursor: 'pointer',
+      background: '#fff', borderRadius: 22, overflow: 'hidden',
+      textAlign: 'left', minHeight: 130,
+      boxShadow: hovered ? '0 6px 24px rgba(0,0,0,0.08)' : '0 2px 14px rgba(0,0,0,0.04)',
+      transform: hovered ? 'translateY(-2px)' : 'none',
+      transition: 'all .2s ease' }}
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+      <div style={{ flex: 1, padding: '20px 8px 20px 22px',
+        display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <div className="mad-eyebrow" style={{ marginBottom: 6, fontSize: 10, color: 'var(--mad-rose-500)' }}>
+            {tag} &nbsp;·&nbsp; Tool
+          </div>
+          <div style={{ fontFamily: 'var(--mad-serif)', fontSize: 24, fontWeight: 500,
+            lineHeight: 1.05, color: 'var(--mad-gray-900)', marginBottom: 8 }}>{title}</div>
+          <p className="mad-small" style={{ fontSize: 12, lineHeight: 1.45, marginBottom: 0 }}>{sub}</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 12,
+          fontSize: 12, color: 'var(--mad-rose-500)', fontWeight: 500 }}>
+          Open
+          <svg width="12" height="12" viewBox="0 0 12 12">
+            <path d="M2 6h7M5 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div style={{ width: 110, position: 'relative', background: 'var(--mad-cream-100)' }}>
+        {kind === 'cushion' && <CushionPreview/>}
+        {kind === 'lipoil'  && <LipOilPreview/>}
+        {kind === 'variants'&& <VariantsPreview/>}
+      </div>
+    </button>
+  );
+}
+
+function LauncherScreen({ onPick }) {
+  return (
+    <Screen background="linear-gradient(180deg, var(--mad-cream-50) 0%, var(--mad-rose-50) 100%)">
+      <div style={{ position: 'relative', paddingTop: 78, paddingBottom: 80, paddingLeft: 24, paddingRight: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 36 }}>
+          <MadLogo size={20}/>
+          <span style={{ flex: 1 }}/>
+          <span className="mad-eyebrow" style={{ fontSize: 10 }}>Try-on suite</span>
+        </div>
+        <div className="mad-eyebrow" style={{ marginBottom: 12 }}>Welcome</div>
+        <h1 className="mad-h1" style={{ fontSize: 46, marginBottom: 14 }}>
+          Try a shade,<br/>
+          <em style={{ color: 'var(--mad-rose-500)', fontFamily: 'inherit' }}>skip the swatch.</em>
+        </h1>
+        <p className="mad-body" style={{ marginBottom: 32, fontSize: 15, maxWidth: 320 }}>
+          Three tools, one phone. Pick where to start.
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <LauncherCard tag="01" title="Cushion Finder"
+            sub="AI matches your skin tone to N1, N1.5, N2, W1 or W2. Ten-second scan."
+            kind="cushion" onClick={() => onPick('cushion')}/>
+          <LauncherCard tag="02" title="Lip Oil Try-On"
+            sub="Swipe through five shades, live on your mouth."
+            kind="lipoil" onClick={() => onPick('lipoil')}/>
+          <LauncherCard tag="03" title="Direction explorations"
+            sub="Three alternative design treatments to compare."
+            kind="variants" onClick={() => onPick('variants')}/>
+        </div>
+        <div style={{ marginTop: 36, textAlign: 'center' }}>
+          <div className="mad-small" style={{ fontSize: 11, color: 'var(--mad-gray-500)' }}>
+            Mad for Makeup &middot; Virtual try-on prototype
+          </div>
+          <div className="mad-small" style={{ fontSize: 10, marginTop: 4, color: 'var(--mad-gray-300)' }}>May 2026</div>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function pagerBtn(disabled) {
+  return {
+    width: 32, height: 32, borderRadius: 16, background: 'rgba(255,255,255,0.85)',
+    backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+    border: 0, cursor: disabled ? 'not-allowed' : 'pointer',
+    color: disabled ? 'rgba(0,0,0,0.2)' : 'var(--mad-gray-900)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.08)', opacity: disabled ? 0.5 : 1,
+  };
+}
+
+function VariantsBrowser({ onExit }) {
+  const [page, setPage] = React.useState(0);
+  const pages = [
+    { label: 'A · Editorial result',   Component: VariantCushionEditorialBare },
+    { label: 'B · Lip oil, side rail', Component: VariantLipOilSideRailBare },
+    { label: 'C · Magazine landing',   Component: VariantCushionMagazineBare },
+  ];
+  const touch = React.useRef({ x: 0, active: false });
+  const mouse = React.useRef({ x: 0, active: false });
+  const onTouchStart = (e) => { touch.current = { x: e.touches[0].clientX, active: true }; };
+  const onTouchEnd = (e) => {
+    if (!touch.current.active) return;
+    const dx = e.changedTouches[0].clientX - touch.current.x;
+    touch.current.active = false;
+    if (Math.abs(dx) < 40) return;
+    if (dx < 0) setPage(p => Math.min(pages.length - 1, p + 1));
+    else        setPage(p => Math.max(0, p - 1));
+  };
+  const onMouseDown = (e) => { mouse.current = { x: e.clientX, active: true }; };
+  const onMouseUp   = (e) => {
+    if (!mouse.current.active) return;
+    const dx = e.clientX - mouse.current.x;
+    mouse.current.active = false;
+    if (Math.abs(dx) < 40) return;
+    if (dx < 0) setPage(p => Math.min(pages.length - 1, p + 1));
+    else        setPage(p => Math.max(0, p - 1));
+  };
+  const Page = pages[page].Component;
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%', background: 'var(--mad-cream-50)' }}
+         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
+         onMouseDown={onMouseDown} onMouseUp={onMouseUp}>
+      <Page/>
+      <div style={{ position: 'absolute', top: 62, left: 16, height: 36,
+        display: 'flex', alignItems: 'center', zIndex: 50 }}>
+        <button onClick={onExit} style={{
+          background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)', border: 0, cursor: 'pointer',
+          padding: '7px 14px', borderRadius: 999, fontFamily: 'var(--mad-sans)',
+          fontSize: 12, fontWeight: 600, color: 'var(--mad-gray-900)',
+          letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: 6,
+          boxShadow: '0 2px 10px rgba(0,0,0,0.08)' }}>
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M7 1L3 5l4 4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          Home
+        </button>
+      </div>
+      <div style={{ position: 'absolute', bottom: 50, left: 14, right: 14,
+        background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)', borderRadius: 28, padding: '12px 16px',
+        boxShadow: '0 6px 24px rgba(0,0,0,0.10)',
+        display: 'flex', alignItems: 'center', gap: 12, zIndex: 50 }}>
+        <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} style={pagerBtn(page === 0)}>
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M7 1L3 5l4 4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+          <div style={{ fontFamily: 'var(--mad-sans)', fontSize: 11, fontWeight: 600,
+            color: 'var(--mad-gray-700)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            {pages[page].label}
+          </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            {pages.map((_, i) => (
+              <button key={i} onClick={() => setPage(i)} style={{
+                width: i === page ? 20 : 6, height: 6, borderRadius: 3,
+                background: i === page ? 'var(--mad-gray-900)' : 'rgba(0,0,0,0.18)',
+                border: 0, cursor: 'pointer', padding: 0, transition: 'all .25s ease' }}/>
+            ))}
+          </div>
+        </div>
+        <button onClick={() => setPage(p => Math.min(pages.length - 1, p + 1))} disabled={page === pages.length - 1}
+                style={pagerBtn(page === pages.length - 1)}>
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M3 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Root App ──────────────────────────────────────────────────
+function App() {
+  const [view, setView] = React.useState('launcher'); // 'launcher' | 'cushion' | 'lipoil' | 'variants'
+
+  const bgMap = {
+    launcher: '#FFF5F7',
+    cushion:  '#F8F5F2',
+    lipoil:   '#1a1612',
+    variants: '#FDFCFB',
+  };
+
+  return (
+    <PhoneStage bg={bgMap[view] || '#FFF5F7'}>
+      <IOSDevice width={402} height={874} dark={view === 'lipoil'}>
+        {view === 'launcher' && <LauncherScreen onPick={setView} />}
+        {view === 'cushion'  && <CushionFlow onExit={() => setView('launcher')} />}
+        {view === 'lipoil'   && <LipOilFlow onExit={() => setView('launcher')} />}
+        {view === 'variants' && <VariantsBrowser onExit={() => setView('launcher')} />}
+      </IOSDevice>
+    </PhoneStage>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>
